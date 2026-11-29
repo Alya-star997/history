@@ -220,3 +220,53 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 });
+// ==========================================
+// ВЫВОД ПРОЧИТАННЫХ РАССКАЗОВ НА АККАУНТ
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+    const userPhone = localStorage.getItem('user_phone');
+    if (!userPhone) return; // Если не вошел, ничего не делаем
+
+    // Ищем контейнеры на странице account.html
+    const storiesList = document.getElementById('storiesList');
+    const statsReadCount = document.getElementById('statsReadCount');
+    
+    // Если мы не на странице аккаунта, прекращаем
+    if (!storiesList) return;
+
+    // Список ВСЕХ твоих рассказов (их ID должны совпадать с тем, что в history.html)
+    const allStories = [
+        { id: 'story_sujetka', title: '✨Сюжетка✨' },
+        { id: 'story_last_shot', title: 'Последний выстрел' },
+        { id: 'story_struni', title: 'Струны судьбы' }
+    ];
+
+    let readCount = 0;
+    let html = '';
+
+    // Проверяем каждый рассказ: есть ли у него галочка в памяти?
+    allStories.forEach(story => {
+        // Ищем ключ формата: story_last_shot_read_79991234567
+        if (localStorage.getItem(story.id + '_read_' + userPhone) === 'true') {
+            readCount++;
+            html += `
+                <div class="story-row">
+                    <div class="story-title">${story.title}</div>
+                    <div class="story-status">✓ Прочитано</div>
+                </div>
+            `;
+        }
+    });
+
+    // Выводим на экран
+    if (readCount === 0) {
+        storiesList.innerHTML = '<div class="empty-state">Вы пока не прочитали ни одного рассказа.</div>';
+    } else {
+        storiesList.innerHTML = html;
+    }
+
+    // Обновляем циферку "Прочитано рассказов: X"
+    if (statsReadCount) {
+        statsReadCount.innerText = readCount;
+    }
+});

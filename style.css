@@ -1616,3 +1616,421 @@ body.light-theme .back-link{
     color: #b32d2d;
     
 }
+/* ========================================= */
+/* ФИКС ТАБЛИЦЫ ПЕРЕПИСКИ ДЛЯ СВЕТЛОЙ ТЕМЫ */
+/* ========================================= */
+
+.chat-table {
+    background-color: var(--card-bg) !important;
+    border: 2px solid var(--border-color) !important;
+}
+
+.chat-table td {
+    border-color: var(--border-color) !important;
+}
+
+.chat-photo {
+    background-color: var(--card-bg) !important;
+}
+
+.chat-message {
+    background-color: var(--card-bg) !important;
+}
+
+/* Текст сообщения уже использует var(--text-color), но на всякий случай */
+.chat-text {
+    color: var(--text-color) !important;
+}
+.photo-card {
+   background-color: var(--card-bg) !important;
+    border: 2px solid var(--border-color) !important;
+ border-color: var(--border-color) !important;
+  color: var(--text-color) !important;
+}
+/* ========================================= */
+/* ЗАЯВЛЕНИЕ — ОФОРМЛЕНИЕ ПОД ДОКУМЕНТ     */
+/* ========================================= */
+
+.letter-doc {
+    position: relative;
+    max-width: 720px;
+    margin: 50px auto;
+    padding: 50px 60px 60px 60px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    box-shadow:
+        0 0 0 1px rgba(255, 51, 51, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.5),
+        inset 0 0 60px rgba(0, 0, 0, 0.25);
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    text-align: justify;
+    transform: rotate(-0.3deg); /* лёгкий наклон, будто бумага лежит */
+    transition: 0.3s;
+}
+
+/* Лёгкая "бумажная" подсветка сверху */
+.letter-doc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.04) 0%,
+        transparent 15%,
+        transparent 85%,
+        rgba(0, 0, 0, 0.15) 100%
+    );
+    border-radius: 4px;
+}
+
+/* Штамп "КОПИЯ" в углу */
+.letter-stamp {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    padding: 6px 18px;
+    border: 3px double var(--accent-color);
+    color: var(--accent-color);
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 3px;
+    transform: rotate(-8deg);
+    opacity: 0.75;
+    text-shadow: 0 0 4px var(--accent-color);
+}
+
+/* Шапка: кому / дата */
+.letter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 30px;
+    margin-bottom: 35px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.letter-to {
+    flex: 1;
+    color: var(--text-color);
+    opacity: 0.9;
+}
+
+.letter-date {
+    flex-shrink: 0;
+    text-align: right;
+    color: var(--text-color);
+    opacity: 0.8;
+    font-style: italic;
+}
+
+/* Заголовок ЗАЯВЛЕНИЕ */
+.letter-title {
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 28px;
+    letter-spacing: 6px;
+    font-weight: bold;
+    color: var(--accent-color);
+    text-transform: uppercase;
+    margin: 0 0 30px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-color);
+    text-shadow: 0 0 10px var(--accent-color);
+}
+
+/* Основной текст */
+.letter-text {
+    text-indent: 40px;
+    margin: 0 0 15px 0;
+    color: var(--text-color);
+    text-align: justify;
+}
+
+/* Список требований */
+.letter-list {
+    margin: 10px 0 25px 40px;
+    padding: 0;
+    color: var(--text-color);
+    counter-reset: item;
+    list-style: none;
+}
+
+.letter-list li {
+    position: relative;
+    padding-left: 35px;
+    margin-bottom: 6px;
+    text-align: left;
+}
+
+.letter-list li::before {
+    counter-increment: item;
+    content: counter(item) ".";
+    position: absolute;
+    left: 0;
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+/* Подпись внизу */
+.letter-signature {
+    margin-top: 45px;
+    padding-top: 20px;
+    border-top: 1px dashed rgba(255, 51, 51, 0.4);
+    font-size: 16px;
+    color: var(--text-color);
+    opacity: 0.85;
+}
+
+.letter-sign-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* ========================================= */
+/* АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ                    */
+/* ========================================= */
+@media (max-width: 600px) {
+    .letter-doc {
+        padding: 30px 20px 40px 20px;
+        font-size: 16px;
+        transform: none; /* на телефоне бумагу не наклоняем */
+        margin: 20px 10px;
+    }
+
+    .letter-header {
+        flex-direction: column;
+        gap: 10px;
+        font-size: 14px;
+    }
+
+    .letter-date {
+        text-align: left;
+    }
+
+    .letter-title {
+        font-size: 22px;
+        letter-spacing: 3px;
+    }
+
+    .letter-stamp {
+        top: 15px;
+        right: 15px;
+        font-size: 11px;
+        padding: 4px 12px;
+    }
+
+    .letter-sign-line {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+/* ========================================= */
+/* СТИЛИ ДЛЯ КАРТОЧЕК РАССКАЗОВ              */
+/* ========================================= */
+
+/* Заголовки разделов (Сюжетка / Обычная история) */
+.section-title {
+    font-family: 'Times New Roman', Times, serif; 
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+/* Обертка для Сюжетки (чтобы карточка была по центру) */
+.story-card-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+/* Контейнер для карточек обычных историй */
+.stories-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    width: 100%;
+    padding: 20px;
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+/* Сама карточка (общие стили для всех) */
+.story-card {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-color);
+    transition: 0.3s;
+}
+
+/* Название рассказа внутри карточки */
+.story-title {
+    font-size: 22px;
+    margin: 0 0 15px 0;
+    padding: 0;
+}
+
+/* Контейнер для кнопки "Информация" */
+.card-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+/* Адаптация для телефонов (чтобы карточки не вылезали за экран) */
+@media (max-width: 600px) {
+    .story-card {
+        width: 100%;
+        max-width: 320px;
+    }
+}
+/* ========================================= */
+/* ШАПКА ДЛЯ СТРАНИЦЫ ЧТЕНИЯ (СЮЖЕТКА И ДР.)  */
+/* ========================================= */
+
+.top-mobile-bar {
+    display: flex;
+    justify-content: space-between; /* Кнопки прижмутся к краям */
+    align-items: center;            /* Выровняются по центру по высоте */
+    padding: 10px 20px;
+    background-color: var(--card-bg); /* Фон как у карточек */
+    border-bottom: 2px solid var(--border-color); /* Красная полоса снизу */
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+
+.top-mobile-bar .back-link {
+    font-size: 20px;
+    text-decoration: none;
+    color: var(--accent-color);
+    margin: 0;
+    text-shadow: 0 0 5px rgba(255, 0, 0, 0.4);
+}
+
+/* Переопределяем стили кнопки темы, чтобы она не разваливалась */
+.top-mobile-bar .theme-toggle-btn {
+    margin: 0; /* Убираем старые отступы, которые ломали вид */
+    padding: 8px 15px;
+    font-size: 16px;
+    white-space: nowrap; /* Текст не будет переноситься на новую строку */
+}
+
+/* ========================================= */
+/* АДАПТАЦИЯ ПОД ТЕЛЕФОНЫ                    */
+/* ========================================= */
+@media (max-width: 600px) {
+    .top-mobile-bar {
+        flex-direction: column; /* На телефоне кнопки встанут друг под другом */
+        gap: 15px; /* Отступ между ними */
+        padding: 15px;
+        text-align: center;
+    }
+
+    .top-mobile-bar .back-link {
+        font-size: 18px;
+        width: 100%;
+        display: block;
+    }
+
+    .top-mobile-bar .theme-toggle-btn {
+        width: 100%; /* Кнопка темы растянется на всю ширину */
+        box-sizing: border-box;
+        display: block;
+    }
+}
+/* ========================================= */
+/* СТИЛИ ДЛЯ "ГЛАВА В ПРОЦЕССЕ" (ВИДЕО + ТЕКСТ) */
+/* ========================================= */
+
+.process-container {
+    display: flex;
+    align-items: center;       /* Выравниваем по центру по вертикали */
+    justify-content: center;
+    gap: 30px;                 /* Расстояние между видео и текстом */
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* Стили для видео (гифки) */
+.process-gif {
+    width: 300px;              /* Ширина видео */
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 2px solid var(--border-color); /* Красная рамка в цвет темы */
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.4); /* Свечение */
+    background-color: #000;
+}
+
+/* Стили для текста */
+.process-text {
+    flex: 1;                   /* Текст занимает оставшееся место */
+}
+
+.process-text p {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.6;
+    text-align: left;
+    margin: 0;
+    color: var(--text-color);
+    text-indent: 0;            /* Убираем красную строку для ровного вида */
+}
+
+/* Стили для ссылки на телеграм */
+.tg-link {
+    color: var(--accent-color);
+    font-weight: bold;
+    text-decoration: none;
+    text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+    transition: 0.3s;
+}
+
+.tg-link:hover {
+    color: white;
+    text-shadow: 0 0 10px red;
+}
+
+/* ========================================= */
+/* АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ                    */
+/* ========================================= */
+@media (max-width: 768px) {
+    .process-container {
+        flex-direction: column; /* На телефоне видео сверху, текст снизу */
+        text-align: center;
+        gap: 20px;
+        padding: 10px;
+    }
+
+    .process-text p {
+        text-align: center;     /* Текст по центру на телефоне */
+        font-size: 18px;        /* Чуть уменьшаем шрифт */
+    }
+
+    .process-gif {
+        width: 100%;            /* На телефоне видео на всю ширину */
+        max-width: 350px;
+    }
+}

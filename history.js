@@ -1,34 +1,30 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Получаем логин текущего пользователя (если не залогинен, будет 'guest')
+document.addEventListener('DOMContentLoaded', function () {
     const currentUser = localStorage.getItem('user_phone') || 'guest';
+    
+    // Список ID карточек, которые есть на странице
+    const stories = ['story_sujetka', 'story_last_shot', 'story_struni'];
 
-    // Проверка прочитанного для первой карточки
-    if (localStorage.getItem('story_last_shot_read_' + currentUser) === 'true') {
-        const story = document.getElementById('story_last_shot');
-        if (story) story.classList.add('read');
-    }
-
-    // Проверка прочитанного для второй карточки
-    if (localStorage.getItem('story_struni_read_' + currentUser) === 'true') {
-        const story = document.getElementById('story_struni');
-        if (story) story.classList.add('read');
-    }
+    stories.forEach(storyId => {
+        const card = document.getElementById(storyId);
+        
+        if (card) {
+            // Если рассказ прочитан — красим в зеленый. Если нет — убираем зеленый.
+            if (localStorage.getItem(storyId + '_read_' + currentUser) === 'true') {
+                card.classList.add('read');
+            } else {
+                card.classList.remove('read');
+            }
+        }
+    });
 });
 
-// Функция открытия окна с инфой
-function openStoryInfo(title, infoHtml) {
+// Окно с информацией
+function openStoryInfo(title, desc) {
     document.getElementById('story-modal-title').innerText = title;
-    document.getElementById('story-modal-desc').innerHTML = infoHtml;
+    document.getElementById('story-modal-desc').innerHTML = desc;
     document.getElementById('storyModal').style.display = 'block';
 }
 
 function closeStoryInfo() {
     document.getElementById('storyModal').style.display = 'none';
 }
-
-window.addEventListener('click', function(event) {
-    let modal = document.getElementById('storyModal');
-    if (event.target === modal) {
-        modal.style.display = 'none';
-    }
-});

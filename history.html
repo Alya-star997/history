@@ -32,8 +32,23 @@
     <h2 style="text-align: center; color: red;">В РАССКАЗАХ ПРИСУТСТВУЕТ НЕЦЕНЗУРНАЯ ЛЕКСИКА!</h2>
     <h2 style="text-align: center;"> Для удобства чтения и запоминания места, на котором вы остановились, я разместила каждую главу на отдельной странице (1 глава = 1 страница).</h2>
     
-    <h2 style="font-family: 'Times New Roman', Times, serif; text-align: center;"><u><i>Сюжетка:</i></u></h2>
-    <h2 style="text-align: center; color: aqua;">На данный момент сюжетка отсутствует</h2>
+        <!-- Заголовок Сюжетки -->
+    <h2 style="font-family: 'Times New Roman', Times, serif; text-align: center; margin-top: 40px; margin-bottom: 20px;"><u><i>Сюжетка:</i></u></h2>
+
+    <!-- Обертка, которая ставит карточку РОВНО ПО ЦЕНТРУ -->
+    <div style="display: flex; justify-content: center; width: 100%; margin-bottom: 40px;">
+        
+        <div id="story_sujetka" class="story-card" style="width: 320px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 20px;">
+            <p style="margin: 0 40px 10px 0; font-size: 22px;"><b>✨Сюжетка✨</b></p>
+            
+            <div class="card-buttons" style="display: flex; justify-content: center; margin-bottom: 15px;">
+                <button class="info-btn" onclick="openStoryInfo('Сюжетка', 'Начало создания: 29.11.2026 год.&lt;br&gt;Автор: Desta.&lt;br&gt;Жанр: Детектив, романтика.&lt;br&gt;Комментарий: В сюжетке будут, скорее всего, присутствовать сцены 18+ (если не будет лень их описывать), нетрадиционные ориентации и т.д.')">Информация</button>
+            </div>
+            
+            <a href="sujetka.html" class="read-btn" style="display: inline-block; text-decoration: none;">Читать</a>
+        </div>
+
+    </div>
     <h2 style="font-family: 'Times New Roman', Times, serif; text-align: center;"><u><i>Обычная история:</i></u></h2>
 
     <!-- КОНТЕЙНЕР ДЛЯ КАРТОЧтоК (Жестко задан flex-ряд) -->
