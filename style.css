@@ -42,6 +42,7 @@ body {
 }
 h2{
     color: aliceblue;
+    font-family: 'Times New Roman', Times, serif;
 }
 .top-header {
     display: flex;
@@ -639,6 +640,7 @@ filter: drop-shadow(0 0 15px #ff3333);
 
 .back-link {
     color: #ff3333;
+    margin-left: 10%;
 }
 /* --- МЕНЮ ГЛАВ СБОКУ --- */
 .chapter-sidebar {
@@ -2032,5 +2034,256 @@ body.light-theme .back-link{
     .process-gif {
         width: 100%;            /* На телефоне видео на всю ширину */
         max-width: 350px;
+    }
+}
+/* ========================================= */
+/* СТРАНИЦА "ИГРЫ" — КРАСИВОЕ ОФОРМЛЕНИЕ      */
+/* ========================================= */
+
+/* --- Заголовок страницы --- */
+.games-header {
+    text-align: center;
+    margin: 120px auto 40px auto;  /* отступ сверху под гамбургер */
+    padding: 0 20px;
+    max-width: 900px;
+}
+
+.games-title {
+    font-size: clamp(40px, 8vw, 90px);
+    margin: 0 0 15px 0;
+    letter-spacing: 3px;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+/* мягкое «дыхание» свечения заголовка */
+@keyframes titleGlow {
+    from {
+        text-shadow:
+            0 0 5px #000,
+            0 0 10px #ff0000,
+            0 0 20px #ff0000,
+            0 0 40px #ff0000;
+    }
+    to {
+        text-shadow:
+            0 0 8px #000,
+            0 0 15px #ff3333,
+            0 0 30px #ff0000,
+            0 0 60px #ff0000,
+            0 0 90px #ff0000;
+    }
+}
+
+.games-subtitle {
+    color: var(--text-color);
+    opacity: 0.85;
+    font-size: 18px;
+    font-style: italic;
+    text-indent: 0;
+    margin: 0;
+    text-align: center;
+}
+
+/* --- Сетка карточек --- */
+.games-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 35px;
+    max-width: 1200px;
+    margin: 0 auto 80px auto;
+    padding: 20px;
+}
+
+/* --- Карточка игры --- */
+.game-card {
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    position: relative;
+}
+
+.game-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+        0 0 30px rgba(255, 0, 0, 0.6),
+        0 0 60px rgba(255, 0, 0, 0.25);
+}
+
+/* --- Блок с картинкой --- */
+.game-card-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #1a0000, #000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.game-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease, filter 0.4s ease;
+    filter: drop-shadow(0 0 10px #ff3333);
+}
+
+.game-card:hover .game-card-img {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 25px #ff3333) brightness(1.1);
+}
+
+/* бейдж поверх картинки */
+.game-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #ff3333;
+    border: 1px solid #ff3333;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    letter-spacing: 0.5px;
+}
+
+/* --- Тело карточки --- */
+.game-card-body {
+    padding: 22px 25px 25px 25px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.game-title {
+    font-size: 28px;
+    margin: 0 0 10px 0;
+    text-align: center;
+    color: var(--accent-color) !important;
+    text-shadow: 0 0 12px var(--accent-color);
+    font-family: 'Lucida Calligraphy', cursive, sans-serif;
+}
+
+.game-desc {
+    color: var(--text-color);
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: center;
+    text-indent: 0;
+    margin: 0 0 18px 0;
+    opacity: 0.9;
+    flex-grow: 1;
+}
+
+/* --- Бейджи уровней --- */
+.game-levels {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.level-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+    transition: 0.3s;
+    cursor: default;
+}
+
+.level-easy {
+    background: rgba(0, 200, 100, 0.15);
+    color: #00e676;
+    border-color: rgba(0, 200, 100, 0.4);
+}
+.level-mid {
+    background: rgba(255, 200, 0, 0.15);
+    color: #ffc400;
+    border-color: rgba(255, 200, 0, 0.4);
+}
+.level-hard {
+    background: rgba(255, 50, 50, 0.15);
+    color: #ff3333;
+    border-color: rgba(255, 50, 50, 0.5);
+}
+
+.level-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px currentColor;
+}
+
+/* --- КНОПКА ИГРАТЬ (ТЁМНЫЙ ВАРИАНТ) --- */
+a.play-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important; /* Центрируем */
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    
+    color: #ffffff !important; 
+    text-shadow: none !important;
+    font-size: 22px !important;
+    font-weight: bold;
+    text-decoration: none !important;
+    font-family: Arial, sans-serif;
+    
+    background-color: #1a0000; /* Темно-красный/черный фон */
+    border: 2px solid #ff3333;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+    transition: 0.3s ease;
+}
+
+a.play-btn:hover {
+    background-color: #ff3333; /* Заливается красным при наведении */
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.8);
+    transform: translateY(-2px);
+    color: #ffffff !important;
+}
+
+a.play-btn:active {
+    transform: scale(0.97);
+}
+
+/* --- Адаптация под телефоны --- */
+@media (max-width: 600px) {
+    .games-header {
+        margin-top: 100px;
+    }
+    .games-title {
+        letter-spacing: 1px;
+    }
+    .games-subtitle {
+        font-size: 15px;
+    }
+    .game-card {
+        width: 100%;
+        max-width: 360px;
+    }
+    .game-card-img-wrap {
+        height: 220px;
+    }
+    .game-title {
+        font-size: 24px;
     }
 }
