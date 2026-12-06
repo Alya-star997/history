@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon.png">
+    <title>Шахматы с Миком</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chess.css">
+</head>
+<body>
+    <!-- Меню (такое же, как на остальных страницах) -->
+    <input type="checkbox" id="menu-toggle">
+    <label for="menu-toggle" class="menu-btn">☰</label>
+    <nav class="sidebar">
+        <label for="menu-toggle" class="close-btn">✕</label>
+        <a href="index.html">Главная</a>
+        <a href="history.html">Рассказы</a>
+        <a href="personaji.html">Персонажи</a>
+        <a href="play.html">Игры</a>
+        <a href="obomne.html">Обо мне</a>
+        <a href="account.html" style="color:#ff3333;font-weight:bold">👤 Личный кабинет</a>
+        <label for="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">🌓 Сменить тему</label>
+    </nav>
+
+    <main class="chess-wrap">
+        <h1 class="chess-title">♟ Шахматы с Миком</h1>
+        <p class="chess-lead">Мик — системный администратор, который в свободное время обыгрывает всех подряд в шахматы. Сможешь переиграть его? Выбери уровень, цвет фигур и садись за доску.</p>
+
+        <div class="chess-grid">
+
+            <!-- ===== Мик ===== -->
+            <aside class="col-mik">
+                <div class="chess-card">
+                    <div class="mik-scene">
+                        <img src="mik_real.png" alt="Мик за шахматной доской">
+                        <div class="mik-name">Мик<small>сисадмин · шахматист</small></div>
+                    </div>
+                    <div class="mik-speech">
+                        <img class="mik-ava" id="mikAva" src="ava_mik.jpg" alt="Мик">
+                        <div class="bubble" id="mikBubble">Привет! Я Мик.</div>
+                    </div>
+                    <div class="mik-info">
+                        Уровень: <b id="infoLevel">Любитель</b><br>
+                        Ты играешь: <b id="infoColor">белыми</b>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ===== Доска ===== -->
+            <section class="col-board board-area" id="boardArea">
+                <div class="player-bar">
+                    <span class="pname" id="nameTop">Мик</span>
+                    <span class="captured" id="capTop"></span>
+                    <span class="adv" id="advTop"></span>
+                </div>
+
+                <div class="board" id="board" role="grid" aria-label="Шахматная доска"></div>
+
+                <div class="player-bar">
+                    <span class="pname" id="nameBottom">Вы</span>
+                    <span class="captured" id="capBottom"></span>
+                    <span class="adv" id="advBottom"></span>
+                </div>
+                <div class="status-line" id="statusLine"></div>
+            </section>
+
+            <!-- ===== Управление ===== -->
+            <aside class="col-side">
+                <div class="chess-card side-card">
+                    <h2>Новая партия</h2>
+                    <div class="ctl-row">
+                        <label>Уровень Мика</label>
+                        <div class="seg" id="levelSeg">
+                            <button type="button" data-v="1">Новичок</button>
+                            <button type="button" data-v="2" class="on">Любитель</button>
+                            <button type="button" data-v="3">Мастер</button>
+                        </div>
+                    </div>
+                    <div class="ctl-row">
+                        <label>Ваш цвет</label>
+                        <div class="seg" id="colorSeg">
+                            <button type="button" data-v="w" class="on">Белые</button>
+                            <button type="button" data-v="b">Чёрные</button>
+                            <button type="button" data-v="r">Случайно</button>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="cbtn" id="btnNew">Новая игра</button>
+                        <button type="button" class="cbtn sec" id="btnUndo">↶ Отменить ход</button>
+                        <button type="button" class="cbtn sec" id="btnFlip">⇅ Повернуть</button>
+                        <button type="button" class="cbtn sec" id="btnResign">🏳 Сдаться</button>
+                    </div>
+                </div>
+
+                <div class="chess-card side-card">
+                    <h2>Ходы</h2>
+                    <div class="moves-box" id="movesBox"><div class="moves-empty">Партия ещё не началась.</div></div>
+                </div>
+
+                <div class="chess-card side-card">
+                    <h2>Мой счёт</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box"><b id="stW">0</b><span>побед</span></div>
+                        <div class="stat-box"><b id="stD">0</b><span>ничьих</span></div>
+                        <div class="stat-box"><b id="stL">0</b><span>поражений</span></div>
+                    </div>
+                    <p class="stats-note" id="statsNote"></p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Выбор фигуры при превращении пешки -->
+    <div class="overlay" id="promoOverlay">
+        <div class="dialog">
+            <h3>Превращение пешки</h3>
+            <p>Во что превратить пешку?</p>
+            <div class="promo-row" id="promoRow"></div>
+        </div>
+    </div>
+
+    <!-- Конец партии -->
+    <div class="overlay" id="resultOverlay">
+        <div class="dialog">
+            <img class="dlg-img" id="resultImg" src="ava_mik.jpg" alt="Мик">
+            <h3 id="resultTitle">Партия окончена</h3>
+            <p id="resultText"></p>
+            <div class="ach-unlocked" id="resultAch"></div>
+            <div class="dlg-btns">
+                <button type="button" class="cbtn" id="btnRematch">Реванш</button>
+                <button type="button" class="cbtn sec" id="btnCloseResult">Посмотреть доску</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="site-stats.js"></script>
+    <script src="theme.js"></script>
+    <script src="chess-engine.js"></script>
+    <script src="chess-stats.js"></script>
+    <script src="chess.js"></script>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Аля — Ритм</title>
+<style>
+  :root{
+    --bg:#10091c; --ink:#fff; --muted:#c9bfe0; --accent:#ff6fae; --accent2:#7ad7ff;
+    --card:rgba(20,12,36,.72); --line:rgba(255,255,255,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .screen{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding:16px;
+    background:linear-gradient(180deg,rgba(10,5,22,.35),rgba(10,5,22,.8));overflow:auto}
+  .screen.on{display:flex}
+  .panel{margin:auto;width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:22px 20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center}
+  h1{margin:0 0 4px;font-size:clamp(28px,6vw,40px);letter-spacing:.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  .diffs{display:grid;gap:10px;margin:14px 0}
+  .diff{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;font:inherit}
+  .diff:hover{background:rgba(255,255,255,.12)}
+  .diff.sel{border-color:var(--accent);background:rgba(255,111,174,.16)}
+  .diff b{font-size:18px}
+  .diff small{display:block;color:var(--muted);margin-top:3px;font-size:13px;line-height:1.35}
+  .diff .best{float:right;color:var(--accent2);font-size:13px}
+  .btn{appearance:none;border:0;border-radius:999px;padding:13px 30px;font:inherit;font-weight:700;font-size:17px;
+    color:#1a0b2a;background:linear-gradient(135deg,#ff9ac6,#ff6fae);cursor:pointer;margin:4px}
+  .btn.alt{background:rgba(255,255,255,.14);color:var(--ink)}
+  .songs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+  .song{padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+    font:inherit;text-align:left;cursor:pointer;font-size:14px;line-height:1.25}
+  .song small{display:block;color:var(--muted);font-size:12px}
+  .song.sel{border-color:var(--accent2);background:rgba(122,215,255,.14)}
+  .song:hover{background:rgba(255,255,255,.12)}
+  h3{margin:14px 0 4px;font-size:15px;text-align:left;color:var(--muted);font-weight:600}
+  .hint{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}
+  kbd{background:rgba(255,255,255,.15);border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:700}
+  .grade{font-size:84px;font-weight:900;line-height:1;margin:4px 0;color:var(--accent)}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;text-align:left;margin:14px auto;max-width:300px;font-size:16px}
+  .stats div:nth-child(even){text-align:right;font-weight:700}
+  #pauseBtn{position:fixed;top:10px;right:10px;z-index:3;display:none;background:rgba(0,0,0,.4);color:#fff;border:1px solid var(--line);
+    border-radius:10px;width:42px;height:42px;font-size:18px;cursor:pointer}
+  a.src{color:var(--accent2)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="pauseBtn" title="Пауза (Esc)">❚❚</button>
+
+<!-- МЕНЮ -->
+<div class="screen on" id="menu">
+  <div class="panel">
+    <h1>Ритм с <span>Алей</span></h1>
+    <p class="sub">Бей по клавишам в такт музыке</p>
+     <a href="play.html" class="back-link">← Вернуться к другим играм</a>
+    <div class="diffs" id="diffs"></div>
+    <h3>Песня</h3>
+    <div class="songs" id="songs"></div>
+    <input type="file" id="fileIn" accept="audio/*" hidden>
+    <button class="btn" id="playBtn">Играть</button>
+    <div class="hint">
+      Клавиши: <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> (или стрелки <kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd>).<br>
+      На телефоне — жми на дорожки пальцем. Пауза — <kbd>Esc</kbd>.<br>
+      Лучше в наушниках: ноты, которые ты попал, играют мелодию.<br>«Свой трек» — выбери mp3/wav любой песни с устройства: игра сама найдёт биты и сделает под них ноты.
+    </div>
+  </div>
+</div>
+
+<!-- ПАУЗА -->
+<div class="screen" id="pause">
+  <div class="panel">
+    <h1>Пауза</h1>
+    <p class="sub">Музыка остановлена</p>
+    <button class="btn" id="resumeBtn">Продолжить</button>
+    <button class="btn alt" id="restartBtn">Заново</button>
+    <button class="btn alt" id="quitBtn">В меню</button>
+  </div>
+</div>
+
+<!-- РЕЗУЛЬТАТ -->
+<div class="screen" id="result">
+  <div class="panel">
+    <h1 id="resTitle">Готово!</h1>
+    <p class="sub" id="resSub"></p>
+    <div class="grade" id="resGrade">A</div>
+    <div class="stats" id="resStats"></div>
+    <button class="btn" id="againBtn">Ещё раз</button>
+    <button class="btn alt" id="menuBtn">В меню</button>
+  </div>
+</div>
+
+<script src="rhythm-stats.js"></script>
+<script>
+"use strict";
+/* ============ Настройки сложности ============ */
+const DIFFS = {
+  novice: {
+    name: "Новичок", bpm: 88, bars: 26, approach: 1.9,
+    perfect: .11, good: .22, miss: .30,
+    hpMiss: 4, noFail: true,
+    desc: "Медленно, ноты редкие, окно попадания широкое. Проиграть нельзя.",
+    color: "#7ad7ff"
+  },
+  amateur: {
+    name: "Любитель", bpm: 112, bars: 32, approach: 1.4,
+    perfect: .07, good: .15, miss: .22,
+    hpMiss: 8, noFail: false,
+    desc: "Бодрый темп, ноты на каждую долю и половинки, иногда две сразу.",
+    color: "#ffd36e"
+  },
+  master: {
+    name: "Мастер", bpm: 150, bars: 44, approach: 0.95,
+    perfect: .045, good: .10, miss: .15,
+    hpMiss: 12, noFail: false,
+    desc: "Быстрый темп, плотные серии и двойные ноты. Узкое окно, строгое здоровье.",
+    color: "#ff6fae"
+  }
+};
+const LANE_COLORS = ["#ff6fae", "#7ad7ff", "#ffd36e", "#a98bff"];
+const LANE_KEYS   = ["D", "F", "J", "K"];
+const CODE2LANE = { KeyD:0, KeyF:1, KeyJ:2, KeyK:3, ArrowLeft:0, ArrowDown:1, ArrowUp:2, ArrowRight:3 };
+const MELODY = [440.00, 523.25, 587.33, 659.25];   // A C D E
+const CHORDS = [110.00, 87.31, 130.81, 98.00];      // Am F C G (корни)
+
+/* ============ Песни ============ */
+// Мелодии — классика и народные (общественное достояние). Формат: нота:длительность в долях
+const SONGS = [
+  { id: "auto", name: "Авто-бит", sub: "тренировочный трек", gen: true },
+  { id: "ode", name: "Ода к радости", sub: "Бетховен", bpm: 108, meter: 4, root: 130.81, fifth: 98.0, seq:
+    "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:.5 C4:2 D4:1 D4:1 E4:1 C4:1 D4:1 E4:.5 F4:.5 E4:1 C4:1 D4:1 E4:.5 F4:.5 E4:1 D4:1 C4:1 D4:1 G3:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:.5 C4:2" },
+  { id: "jingle", name: "Jingle Bells", sub: "новогодняя", bpm: 128, meter: 4, root: 130.81, fifth: 98.0, seq:
+    "E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4" },
+  { id: "elise", name: "Для Элизы", sub: "Бетховен", loops: 3, bpm: 126, meter: 3, root: 110.0, fifth: 82.41, seq:
+    "E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:2" },
+  { id: "bday", name: "С днём рождения", sub: "праздничная", loops: 3, bpm: 104, meter: 3, root: 130.81, fifth: 98.0, seq:
+    "G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:1 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:3" },
+  { id: "twinkle", name: "Twinkle Twinkle", sub: "колыбельная", bpm: 112, meter: 4, root: 130.81, fifth: 98.0, seq:
+    "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2" },
+  { id: "jacques", name: "Братец Яков", sub: "народная", bpm: 116, meter: 4, root: 130.81, fifth: 98.0, seq:
+    "C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 C4:1 G3:1 C4:2 C4:1 G3:1 C4:2 C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2" }
+];
+let customSong = null;                    // { id:"custom", name, buffer }
+let selSong = store("alya_song") || "ode";
+
+function noteToMidi(tok){
+  const m = /^([A-G])(#?)(\d)$/.exec(tok); if (!m) return 60;
+  return ({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12;
+}
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const diffKey = d => d === DIFFS.novice ? "novice" : d === DIFFS.amateur ? "amateur" : "master";
+
+function buildSongChart(d, song){
+  const key = diffKey(d);
+  const scale = { novice: .8, amateur: 1, master: 1.15 }[key];
+  const beat = 60 / (song.bpm * scale), lead = 4 * beat;
+  const ev = []; let cur = 0;
+  for (const tok of Array(song.loops || 1).fill(song.seq).join(" ").split(/\s+/)){
+    const [n, du] = tok.split(":"); const dur = +du, m = noteToMidi(n);
+    ev.push({ t: lead + cur * beat, beatPos: cur, m, f: midiHz(m), dur }); cur += dur;
+  }
+  const lo = Math.min(...ev.map(e => e.m)), hi = Math.max(...ev.map(e => e.m));
+  const minGap = { novice: .42, amateur: .2, master: .09 }[key];
+  const notes = []; let lastT = -9;
+  for (const e of ev){
+    if (key === "novice" && Math.abs(e.beatPos - Math.round(e.beatPos)) > .01) continue;
+    if (e.t - lastT < minGap) continue;
+    lastT = e.t;
+    const lane = Math.min(3, Math.floor((e.m - lo) / (hi - lo + 1) * 4));
+    notes.push({ t: e.t, lane, f: e.f, state: 0 });
+    if (key === "master" && e.dur >= 2) notes.push({ t: e.t, lane: (lane + 2) % 4, f: e.f, state: 0 });
+  }
+  const end = lead + cur * beat;
+  return { notes, beat, step: beat / 4, len: end + 2 * beat, melody: ev, meter: song.meter };
+}
+
+function buildSongBacking(d, chart, song){
+  const key = diffKey(d), beat = chart.beat, ev = [], mt = chart.meter;
+  const total = Math.ceil(chart.len / beat);
+  for (let b = 0; b < total; b++){
+    const t = b * beat, k = b % mt;
+    if (k === 0 || (mt === 4 && key !== "novice" && k === 2)) ev.push({ t, fn: kick });
+    if (mt === 4 && key !== "novice" && (k === 1 || k === 3) && b >= 4) ev.push({ t, fn: snare });
+    if (key !== "novice" || k === 0){ ev.push({ t, fn: t => hat(t, .12) }); }
+    if (key !== "novice") ev.push({ t: t + beat / 2, fn: t => hat(t, .08) });
+    if (k === 0) ev.push({ t, fn: t => bass(t, song.root, beat * 1.8) });
+    if (k === 2 && mt === 4) ev.push({ t, fn: t => bass(t, song.fifth, beat * 1.6) });
+  }
+  for (const e of chart.melody) ev.push({ t: e.t, fn: t => tone(t, e.f, "triangle", .1, Math.min(.7, e.dur * beat), 2600) });
+  ev.sort((a, b) => a.t - b.t);
+  return ev;
+}
+
+/* ----- свой трек: поиск битов в звуке ----- */
+function detectOnsets(buf){
+  const sr = buf.sampleRate, hop = Math.round(sr * .01), ch = buf.getChannelData(0);
+  const ch2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+  const n = Math.floor(ch.length / hop), env = new Float32Array(n);
+  for (let i = 0; i < n; i++){
+    let e = 0; const a = i * hop, b = Math.min(ch.length, a + hop * 2);
+    for (let j = a; j < b; j++){ const v = ch2 ? (ch[j] + ch2[j]) / 2 : ch[j]; e += v * v; }
+    env[i] = Math.log(1 + 2000 * e / (b - a));
+  }
+  const flux = new Float32Array(n);
+  for (let i = 1; i < n; i++) flux[i] = Math.max(0, env[i] - env[i - 1]);
+  const out = [];
+  for (let i = 3; i < n - 3; i++){
+    let m = 0, c = 0;
+    for (let j = Math.max(0, i - 50); j < Math.min(n, i + 50); j++){ m += flux[j]; c++; }
+    m /= c;
+    let isMax = true;
+    for (let j = i - 3; j <= i + 3; j++) if (flux[j] > flux[i]) { isMax = false; break; }
+    if (isMax && flux[i] > .05) out.push({ t: i * .01, v: flux[i] / (m + 1e-4) });
+  }
+  return out;
+}
+function buildCustomChart(d, song){
+  const key = diffKey(d);
+  const P = { novice: { gap: .6, mult: 1.9 }, amateur: { gap: .3, mult: 1.4 }, master: { gap: .14, mult: 1.1 } }[key];
+  const rnd = mulberry32(song.buffer.length);
+  const notes = []; let lastT = -9, lane = 1, lastLane = -1;
+  const strong = song.onsets.map(o => o.v).sort((a, b) => b - a)[Math.floor(song.onsets.length * .12)] || 99;
+  for (const o of song.onsets){
+    if (o.t < 1.2 || o.v < P.mult || o.t - lastT < P.gap) continue;
+    lastT = o.t;
+    let l; do { l = Math.max(0, Math.min(3, lane + [-2, -1, 1, 2][Math.floor(rnd() * 4)])); } while (l === lastLane && rnd() < .8);
+    lane = lastLane = l;
+    notes.push({ t: o.t, lane: l, f: MELODY[l] * (rnd() < .3 ? 2 : 1), state: 0 });
+    if (key === "master" && o.v >= strong) notes.push({ t: o.t, lane: (l + 2) % 4, f: MELODY[(l + 2) % 4], state: 0 });
+  }
+  return { notes, beat: .5, step: .125, len: song.buffer.duration + .5, melody: [], meter: 4, buffer: song.buffer };
+}
+
+/* ============ Картинка Али ============ */
+// Сначала пробуем файл рядом с игрой, затем сайт с персонажами
+const ALYA_SOURCES = ["alya_play.jpg", "https://alya-star997.github.io/history/alya_play.jpg"];
+let alyaImg = null;
+(function loadAlya(i){
+  if (i >= ALYA_SOURCES.length) return;
+  const im = new Image();
+  im.onload = () => { alyaImg = im; };
+  im.onerror = () => loadAlya(i + 1);
+  im.src = ALYA_SOURCES[i];
+})(0);
+
+/* ============ Утилиты ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const $ = id => document.getElementById(id);
+function store(key, val){ try{ if(val===undefined) return localStorage.getItem(key); localStorage.setItem(key,val);}catch(e){return null} }
+
+/* ============ Генерация карты нот ============ */
+function buildChart(d){
+  const rnd = mulberry32(d.bpm * 7919 + d.bars);
+  const beat = 60 / d.bpm, step = beat / 4;
+  const intro = 2;                      // тактов тишины для нот
+  const notes = [];
+  let lane = 1, lastLane = -1, repeat = 0;
+  const key = d === DIFFS.novice ? "novice" : d === DIFFS.amateur ? "amateur" : "master";
+
+  function pickLane(){
+    let l;
+    for (let tries = 0; tries < 8; tries++){
+      const r = rnd();
+      const move = key === "novice" ? (r < .5 ? 1 : -1) : (r < .35 ? 1 : r < .7 ? -1 : r < .85 ? 2 : -2);
+      l = Math.max(0, Math.min(3, lane + move));
+      if (l === lastLane && (key !== "master" || repeat >= 2)) continue;
+      break;
+    }
+    if (l === lastLane) { repeat++; } else { repeat = 0; }
+    lane = l; lastLane = l;
+    return l;
+  }
+
+  for (let bar = intro; bar < d.bars - 1; bar++){
+    const sect = (bar % 8) < 4 ? 0.75 : 1;          // куплет / припев
+    for (let s = 0; s < 16; s++){
+      const t = (bar * 16 + s) * step;
+      const onBeat = s % 4 === 0, onEighth = s % 2 === 0 && !onBeat;
+      let p = 0;
+      if (key === "novice"){
+        p = (s === 0 || s === 8) ? .85 : onBeat ? .45 * sect : 0;
+      } else if (key === "amateur"){
+        p = onBeat ? .85 : onEighth ? .42 * sect : 0;
+      } else {
+        p = onBeat ? .95 : onEighth ? .75 * sect : .38 * sect;
+      }
+      if (rnd() >= p) continue;
+      const l = pickLane();
+      notes.push({ t, lane: l, state: 0 });          // state: 0 ждёт, 1 попал, 2 промах
+      // двойные ноты
+      let dbl = 0;
+      if (key === "amateur" && bar >= 8 && s === 0 && (bar % 4 === 3)) dbl = .6;
+      if (key === "master" && onBeat) dbl = .22 * sect;
+      if (dbl && rnd() < dbl){
+        let l2 = (l + 2 + (rnd() < .5 ? 0 : 1)) % 4;
+        if (l2 === l) l2 = (l + 1) % 4;
+        notes.push({ t, lane: l2, state: 0 });
+      }
+    }
+  }
+  notes.sort((a, b) => a.t - b.t);
+  return { notes, beat, step, len: d.bars * 16 * step };
+}
+
+/* ============ Аудио ============ */
+let AC = null, master = null, noiseBuf = null;
+function initAudio(){
+  const C = window.AudioContext || window.webkitAudioContext;
+  AC = new C();
+  master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate);
+  const ch = noiseBuf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+}
+function env(g, t, a, peak, dec){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+}
+function kick(t){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+  env(g, t, .005, .9, .22); o.connect(g); g.connect(master); o.start(t); o.stop(t + .3);
+}
+function noise(t, hp, peak, dec){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp;
+  const g = AC.createGain(); env(g, t, .002, peak, dec);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dec + .05);
+}
+const snare = t => noise(t, 1500, .45, .14);
+const hat   = (t, v = .16) => noise(t, 7000, v, .045);
+function tone(t, f, type, peak, dec, cutoff){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f;
+  let node = o;
+  if (cutoff){ const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = cutoff; o.connect(lp); node = lp; }
+  env(g, t, .006, peak, dec); node.connect(g); g.connect(master); o.start(t); o.stop(t + dec + .05);
+}
+function bass(t, f, len){ tone(t, f, "sawtooth", .28, len, 380); }
+function pad(t, bar, len){
+  const r = CHORDS[bar % 4] * 2;
+  [1, 1.2, 1.5].forEach(m => tone(t, r * m * (bar % 4 === 1 ? 1 : 1), "triangle", .05, len, 1400));
+}
+
+function buildBacking(d, chart){
+  const ev = [], step = chart.step, beat = chart.beat;
+  const key = d === DIFFS.novice ? 0 : d === DIFFS.amateur ? 1 : 2;
+  for (let bar = 0; bar < d.bars; bar++){
+    const outro = bar >= d.bars - 1;
+    const t0 = bar * 16 * step;
+    ev.push({ t: t0, fn: t => pad(t, bar, beat * 3.8) });
+    for (let s = 0; s < 16; s++){
+      const t = t0 + s * step;
+      if (outro && s > 0) break;
+      if (s % 4 === 0 && (key > 0 || s % 8 === 0)) ev.push({ t, fn: kick });
+      if (s === 4 || s === 12) if (bar >= 1) ev.push({ t, fn: snare });
+      if (bar >= 1){
+        if (key === 0 && s % 4 === 0) ev.push({ t, fn: t => hat(t, .12) });
+        if (key >= 1 && s % 2 === 0) ev.push({ t, fn: t => hat(t, s % 4 === 2 ? .2 : .12) });
+        if (key === 2 && s % 2 === 1) ev.push({ t, fn: t => hat(t, .07) });
+      }
+      if (s === 0 || s === 8) ev.push({ t, fn: t => bass(t, CHORDS[bar % 4], beat * 1.8) });
+      if (key === 2 && (s === 6 || s === 14)) ev.push({ t, fn: t => bass(t, CHORDS[bar % 4] * 2, beat * .6) });
+    }
+  }
+  ev.sort((a, b) => a.t - b.t);
+  return ev;
+}
+
+/* ============ Состояние игры ============ */
+const cv = $("cv"), cx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+let state = "menu";            // menu | countdown/play | pause | result
+let selDiff = store("alya_diff") || "novice";
+if (!DIFFS[selDiff]) selDiff = "novice";
+let D, chart, backing, bi, T0 = 0, curSong = null;
+let score, combo, maxCombo, health, cnt, total, failed, finishedAt;
+let pops = [], laneFlash = [0, 0, 0, 0], laneDown = [false, false, false, false], bursts = [];
+let schedTimer = 0, lastBeatIdx = -1, pulse = 0;
+let judgeText = "", judgeT = 0, judgeColor = "#fff";
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resize); resize();
+
+function field(){
+  const fw = Math.min(W * .94, 440);
+  const fx = (W - fw) / 2;
+  const btnH = Math.max(70, Math.min(96, H * .12));
+  const hitY = H - btnH - 22;
+  return { fw, fx, lw: fw / 4, hitY, btnH, top: 0 };
+}
+
+function songTime(){ return AC ? AC.currentTime - T0 : 0; }
+
+function startGame(){
+  if (AC) { try{ AC.close(); }catch(e){} }
+  initAudio();
+  D = DIFFS[selDiff];
+  const song = selSong === "custom" && customSong ? customSong : SONGS.find(s => s.id === selSong) || SONGS[1];
+  if (song.id === "custom"){ chart = buildCustomChart(D, song); backing = []; }
+  else if (song.gen){ chart = buildChart(D); backing = buildBacking(D, chart); }
+  else { chart = buildSongChart(D, song); backing = buildSongBacking(D, chart, song); }
+  bi = 0; curSong = song;
+  score = 0; combo = 0; maxCombo = 0; health = 100; failed = false; finishedAt = 0;
+  cnt = { perfect: 0, good: 0, miss: 0 }; total = chart.notes.length;
+  pops = []; bursts = []; judgeT = 0; lastBeatIdx = -1;
+  T0 = AC.currentTime + 3.0;
+  if (chart.buffer){ const src = AC.createBufferSource(); src.buffer = chart.buffer; src.connect(master); src.start(T0); }
+  clearInterval(schedTimer);
+  schedTimer = setInterval(schedule, 25);
+  state = "play";
+  showScreen(null);
+  $("pauseBtn").style.display = "block";
+}
+
+function schedule(){
+  if (state !== "play" || !AC) return;
+  const horizon = AC.currentTime + .15;
+  while (bi < backing.length && T0 + backing[bi].t < horizon){
+    const e = backing[bi++]; e.fn(Math.max(T0 + e.t, AC.currentTime));
+  }
+}
+
+function showScreen(id){
+  ["menu", "pause", "result"].forEach(s => $(s).classList.toggle("on", s === id));
+}
+
+function pause(){
+  if (state !== "play") return;
+  state = "pause"; AC.suspend(); showScreen("pause");
+}
+function resume(){
+  if (state !== "pause") return;
+  AC.resume(); state = "play"; showScreen(null);
+}
+function toMenu(){
+  clearInterval(schedTimer);
+  if (AC) { try{ AC.close(); }catch(e){} AC = null; }
+  state = "menu"; showScreen("menu"); $("pauseBtn").style.display = "none"; renderDiffs();
+}
+
+function finish(isFail){
+  clearInterval(schedTimer);
+  state = "result"; failed = isFail;
+  $("pauseBtn").style.display = "none";
+  const acc = total ? (300 * cnt.perfect + 100 * cnt.good) / (300 * total) * 100 : 0;
+  let g = acc >= 95 ? "S" : acc >= 85 ? "A" : acc >= 70 ? "B" : acc >= 50 ? "C" : "D";
+  if (isFail) g = "F";
+  $("resTitle").textContent = isFail ? "Не вытянул…" : "Трек пройден!";
+  $("resSub").textContent = (curSong ? curSong.name + " · " : "") + D.name + (isFail ? " — здоровье закончилось" : "");
+  $("resGrade").textContent = g;
+  $("resStats").innerHTML =
+    `<div>Очки</div><div>${Math.round(score)}</div>` +
+    `<div>Точность</div><div>${acc.toFixed(1)}%</div>` +
+    `<div>Макс. комбо</div><div>${maxCombo}</div>` +
+    `<div>Идеально</div><div>${cnt.perfect}</div>` +
+    `<div>Хорошо</div><div>${cnt.good}</div>` +
+    `<div>Промахи</div><div>${cnt.miss}</div>`;
+ if (!isFail){
+   const currentUser = localStorage.getItem('user_phone') || 'guest';
+   const k = "alya_best_" + currentUser + "_" + selDiff + "_" + (curSong ? curSong.id : "");
+   const prev = +store(k) || 0;
+   if (score > prev) store(k, String(Math.round(score)));
+}
+  // запись в аккаунт (если подключён rhythm-stats.js)
+  let extra = "";
+  try{
+    if (window.RhythmStats && curSong){
+      const out = RhythmStats.record({
+        songId: curSong.id, songName: curSong.name, custom: curSong.id === "custom", diff: selDiff,
+        score: Math.round(score), acc: Math.round(acc * 10) / 10, grade: g, maxCombo,
+        perfect: cnt.perfect, good: cnt.good, miss: cnt.miss, fail: isFail
+      });
+      const who = localStorage.getItem("user_phone");
+      extra = `<div class="hint" style="margin-top:0">${who ? "Результат сохранён в аккаунте" : "Войди в аккаунт, чтобы результаты не терялись"}</div>`;
+      if (out.unlocked.length) extra += out.unlocked.map(id => { const a = RhythmStats.byId(id);
+        return `<div class="hint" style="color:#ffe27a;font-weight:700;margin:4px 0">${a.icon} Достижение: ${a.title}</div>`; }).join("");
+    }
+  }catch(e){}
+  document.querySelectorAll(".saved-note").forEach(n => n.remove());
+  $("resStats").insertAdjacentHTML("afterend", `<div class="saved-note">${extra}</div>`);
+  showScreen("result");
+}
+
+/* ============ Ввод ============ */
+function judgeText_(txt, col){ judgeText = txt; judgeColor = col; judgeT = .5; }
+
+function hitLane(l){
+  if (state !== "play") return;
+  laneDown[l] = true; laneFlash[l] = 1;
+  const st = songTime();
+  let best = null;
+  for (const n of chart.notes){
+    if (n.state !== 0 || n.lane !== l) continue;
+    const dt = n.t - st;
+    if (dt > D.miss) break;
+    if (Math.abs(dt) <= D.miss){ best = n; break; }
+  }
+  if (!best) return;
+  const adt = Math.abs(best.t - st);
+  if (adt <= D.perfect){ cnt.perfect++; best.state = 1; add(300, "ИДЕАЛЬНО", "#ffe27a"); health = Math.min(100, health + 2); }
+  else if (adt <= D.good){ cnt.good++; best.state = 1; add(100, "ХОРОШО", "#8fe3ff"); health = Math.min(100, health + 1); }
+  else { // слишком рано/поздно — промах
+    best.state = 2; registerMiss(); return;
+  }
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  if (!chart.buffer) tone(AC.currentTime, best.f || MELODY[l], "triangle", .3, .22, 3000);
+  const f = field();
+  bursts.push({ x: f.fx + f.lw * (l + .5), y: f.hitY, t: 0, c: LANE_COLORS[l] });
+}
+function add(base, txt, col){
+  score += base * (1 + Math.min(combo, 50) / 50);
+  judgeText_(txt, col);
+}
+function registerMiss(){
+  cnt.miss++; combo = 0; judgeText_("МИМО", "#ff6b6b");
+  health -= D.hpMiss;
+  if (D.noFail) health = Math.max(health, 25);
+}
+function releaseLane(l){ laneDown[l] = false; }
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Escape"){ state === "play" ? pause() : state === "pause" ? resume() : 0; return; }
+  const l = CODE2LANE[e.code];
+  if (l === undefined || e.repeat) return;
+  e.preventDefault(); hitLane(l);
+});
+window.addEventListener("keyup", e => { const l = CODE2LANE[e.code]; if (l !== undefined) releaseLane(l); });
+const ptrLane = new Map();
+cv.addEventListener("pointerdown", e => {
+  if (state !== "play") return;
+  const f = field();
+  if (e.clientX < f.fx || e.clientX > f.fx + f.fw) return;
+  const l = Math.min(3, Math.floor((e.clientX - f.fx) / f.lw));
+  ptrLane.set(e.pointerId, l); hitLane(l); e.preventDefault();
+});
+const up = e => { const l = ptrLane.get(e.pointerId); if (l !== undefined){ releaseLane(l); ptrLane.delete(e.pointerId); } };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+/* ============ Меню ============ */
+function renderDiffs(){
+  const box = $("diffs"); box.innerHTML = "";
+  for (const k of Object.keys(DIFFS)){
+    const d = DIFFS[k], best = +store("alya_best_" + k + "_" + selSong) || 0;
+    const b = document.createElement("button");
+    b.className = "diff" + (k === selDiff ? " sel" : "");
+    b.innerHTML = `<b style="color:${d.color}">${d.name}</b>` +
+      (best ? `<span class="best">рекорд ${best}</span>` : "") +
+      `<small>${d.desc}</small>`;
+    b.onclick = () => { selDiff = k; store("alya_diff", k); renderDiffs(); };
+    box.appendChild(b);
+  }
+  const sb = $("songs"); sb.innerHTML = "";
+  const list = SONGS.concat([{ id: "custom", name: customSong ? "🎧 " + customSong.name : "🎧 Свой трек", sub: customSong ? "нажми, чтобы выбрать другой" : "mp3 / wav с устройства" }]);
+  for (const s of list){
+    const b = document.createElement("button");
+    b.className = "song" + (s.id === selSong ? " sel" : "");
+    b.innerHTML = `${s.name}<small>${s.sub}</small>`;
+    b.onclick = () => {
+      if (s.id === "custom" && (!customSong || s.id === selSong)){ $("fileIn").click(); return; }
+      selSong = s.id; if (s.id !== "custom") store("alya_song", s.id); renderDiffs();
+    };
+    sb.appendChild(b);
+  }
+}
+$("fileIn").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const old = $("playBtn").textContent; $("playBtn").textContent = "Анализирую…"; $("playBtn").disabled = true;
+  try{
+    const C = window.AudioContext || window.webkitAudioContext, c = new C();
+    const buf = await c.decodeAudioData(await f.arrayBuffer()); c.close();
+    customSong = { id: "custom", name: f.name.replace(/\.[^.]+$/, "").slice(0, 28), buffer: buf, onsets: detectOnsets(buf) };
+    selSong = "custom";
+  }catch(err){ alert("Не удалось прочитать файл. Попробуй mp3 или wav."); }
+  $("playBtn").textContent = old; $("playBtn").disabled = false; e.target.value = ""; renderDiffs();
+};
+$("playBtn").onclick = startGame;
+$("againBtn").onclick = startGame;
+$("restartBtn").onclick = () => { showScreen(null); startGame(); };
+$("resumeBtn").onclick = resume;
+$("quitBtn").onclick = toMenu;
+$("menuBtn").onclick = toMenu;
+$("pauseBtn").onclick = pause;
+renderDiffs();
+
+/* ============ Отрисовка ============ */
+function drawBackground(){
+  cx.fillStyle = "#10091c"; cx.fillRect(0, 0, W, H);
+  if (alyaImg){
+    const iw = alyaImg.naturalWidth, ih = alyaImg.naturalHeight;
+    const s = Math.max(W / iw, H / ih);
+    const dw = iw * s, dh = ih * s;
+    cx.drawImage(alyaImg, (W - dw) / 2, (H - dh) * 0.15, dw, dh);   // лицо ближе к верху
+  } else {
+    const g = cx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#3a1650"); g.addColorStop(1, "#102a50");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = "rgba(255,255,255,.08)";
+    cx.font = `900 ${Math.min(W, H) * .5}px system-ui`; cx.textAlign = "center";
+    cx.fillText("АЛЯ", W / 2, H * .6);
+  }
+  // тёмная вуаль, чтобы ноты читались, но Аля оставалась видна
+  cx.fillStyle = "rgba(10,5,22," + (state === "menu" ? .25 : .38) + ")"; cx.fillRect(0, 0, W, H);
+  if (pulse > 0){ cx.fillStyle = `rgba(255,150,210,${pulse * .13})`; cx.fillRect(0, 0, W, H); }
+}
+
+function roundRect(x, y, w, h, r){
+  cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r);
+  cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+}
+
+let lastFrame = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - lastFrame) / 1000); lastFrame = now;
+  drawBackground();
+  pulse = Math.max(0, pulse - dt * 4);
+
+  if (state === "play" || state === "pause" || state === "result"){
+    const f = field(), st = songTime();
+
+    if (state === "play"){
+      // автопромах
+      for (const n of chart.notes){
+        if (n.state === 0 && st - n.t > D.miss){ n.state = 2; registerMiss(); }
+        if (n.t - st > 2) break;
+      }
+      // пульс на долю
+      if (st >= 0){
+        const bidx = Math.floor(st / chart.beat);
+        if (bidx !== lastBeatIdx){ lastBeatIdx = bidx; pulse = bidx % 4 === 0 ? 1 : .55; }
+      }
+      if (health <= 0 && !D.noFail) finish(true);
+      else if (st > chart.len) finish(false);
+    }
+
+    // дорожки
+    cx.fillStyle = "rgba(10,5,22,.38)";
+    cx.fillRect(f.fx, 0, f.fw, H);
+    for (let i = 0; i <= 4; i++){
+      cx.fillStyle = "rgba(255,255,255,.18)"; cx.fillRect(f.fx + i * f.lw - 1, 0, 2, H);
+    }
+    for (let l = 0; l < 4; l++){
+      laneFlash[l] = Math.max(0, laneFlash[l] - dt * 5);
+      if (laneFlash[l] > 0){
+        const g = cx.createLinearGradient(0, f.hitY - 260, 0, f.hitY);
+        g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, LANE_COLORS[l]);
+        cx.globalAlpha = laneFlash[l] * .45; cx.fillStyle = g;
+        cx.fillRect(f.fx + l * f.lw, f.hitY - 260, f.lw, 260); cx.globalAlpha = 1;
+      }
+    }
+    // линия попадания
+    cx.fillStyle = "rgba(255,255,255,.85)"; cx.fillRect(f.fx, f.hitY - 2, f.fw, 4);
+
+    // ноты
+    const nh = Math.min(34, f.lw * .42);
+    for (const n of chart.notes){
+      const dtn = n.t - st;
+      if (dtn > D.approach) break;
+      if (n.state === 1) continue;
+      if (dtn < -.4) continue;
+      const y = f.hitY - (dtn / D.approach) * (f.hitY + 20);
+      const x = f.fx + f.lw * n.lane + f.lw * .1, w = f.lw * .8;
+      cx.globalAlpha = n.state === 2 ? .25 : 1;
+      cx.shadowColor = LANE_COLORS[n.lane]; cx.shadowBlur = 14;
+      cx.fillStyle = LANE_COLORS[n.lane];
+      roundRect(x, y - nh / 2, w, nh, nh / 2); cx.fill();
+      cx.shadowBlur = 0;
+      cx.fillStyle = "rgba(255,255,255,.55)";
+      roundRect(x + 6, y - nh / 2 + 4, w - 12, nh / 3, nh / 6); cx.fill();
+      cx.globalAlpha = 1;
+    }
+
+    // кнопки-клавиши
+    for (let l = 0; l < 4; l++){
+      const x = f.fx + l * f.lw + 4, y = f.hitY + 14, w = f.lw - 8, h = f.btnH;
+      cx.fillStyle = laneDown[l] ? LANE_COLORS[l] : "rgba(20,12,36,.75)";
+      roundRect(x, y, w, h, 14); cx.fill();
+      cx.lineWidth = 3; cx.strokeStyle = LANE_COLORS[l]; cx.stroke();
+      cx.fillStyle = laneDown[l] ? "#1a0b2a" : "#fff";
+      cx.font = "800 24px system-ui"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(LANE_KEYS[l], x + w / 2, y + h / 2);
+    }
+
+    // вспышки
+    bursts = bursts.filter(b => (b.t += dt) < .35);
+    for (const b of bursts){
+      cx.globalAlpha = 1 - b.t / .35; cx.strokeStyle = b.c; cx.lineWidth = 4;
+      cx.beginPath(); cx.arc(b.x, b.y, 14 + b.t * 130, 0, 7); cx.stroke(); cx.globalAlpha = 1;
+    }
+
+    // HUD
+    cx.textBaseline = "alphabetic";
+    cx.fillStyle = "#fff"; cx.textAlign = "left"; cx.font = "800 26px system-ui";
+    cx.shadowColor = "rgba(0,0,0,.7)"; cx.shadowBlur = 6;
+    cx.fillText(String(Math.round(score || 0)), 14, 36);
+    cx.font = "600 13px system-ui"; cx.fillStyle = D.color; cx.fillText(D.name, 14, 56);
+    cx.shadowBlur = 0;
+    // здоровье
+    const hw = Math.min(200, W * .4), hx = W - hw - 62, hy = 18;
+    cx.fillStyle = "rgba(0,0,0,.5)"; roundRect(hx, hy, hw, 12, 6); cx.fill();
+    const hp = Math.max(0, health) / 100;
+    cx.fillStyle = hp > .5 ? "#7be29a" : hp > .25 ? "#ffd36e" : "#ff6b6b";
+    if (hp > 0){ roundRect(hx, hy, hw * hp, 12, 6); cx.fill(); }
+    // прогресс
+    const pr = Math.max(0, Math.min(1, st / chart.len));
+    cx.fillStyle = "rgba(255,255,255,.25)"; cx.fillRect(0, 0, W, 4);
+    cx.fillStyle = "#ff6fae"; cx.fillRect(0, 0, W * pr, 4);
+    // комбо
+    if (combo >= 2){
+      cx.textAlign = "center"; cx.font = "900 44px system-ui"; cx.fillStyle = "rgba(255,255,255,.9)";
+      cx.shadowColor = "rgba(0,0,0,.8)"; cx.shadowBlur = 8;
+      cx.fillText(combo + "×", W / 2, H * .38); cx.shadowBlur = 0;
+    }
+    // судейство
+    if (judgeT > 0){
+      judgeT -= dt; cx.globalAlpha = Math.min(1, judgeT * 4);
+      cx.textAlign = "center"; cx.font = "800 24px system-ui"; cx.fillStyle = judgeColor;
+      cx.shadowColor = "rgba(0,0,0,.8)"; cx.shadowBlur = 6;
+      cx.fillText(judgeText, W / 2, H * .38 + 40); cx.shadowBlur = 0; cx.globalAlpha = 1;
+    }
+    // обратный отсчёт
+    if (state === "play" && st < 0){
+      const n = Math.ceil(-st);
+      cx.textAlign = "center"; cx.font = "900 110px system-ui"; cx.fillStyle = "#fff";
+      cx.shadowColor = "#ff6fae"; cx.shadowBlur = 24;
+      cx.globalAlpha = Math.min(1, (-st % 1) * 2 + .3);
+      cx.fillText(n > 3 ? "" : String(n), W / 2, H * .45); cx.shadowBlur = 0; cx.globalAlpha = 1;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

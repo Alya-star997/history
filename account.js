@@ -270,3 +270,104 @@ document.addEventListener('DOMContentLoaded', function() {
         statsReadCount.innerText = readCount;
     }
 });
+
+// ==========================================
+// ИГРОВЫЕ ДОСТИЖЕНИЯ (ШАХМАТЫ + РИТМ)
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+    const gamesList = document.getElementById('gamesList');
+    const userPhone = localStorage.getItem('user_phone');
+    if (!gamesList || !userPhone) return;
+
+    let hasAnyGames = false;
+    let finalHTML = '';
+
+    // --- 1. БЛОК ШАХМАТ С МИКОМ ---
+    if (typeof ChessStats !== 'undefined') {
+        const s = ChessStats.load(userPhone);
+        if (s && s.games > 0) {
+            hasAnyGames = true;
+            const levels = ChessStats.LEVEL_NAMES;
+            const rows = [1, 2, 3].map(function(l) {
+                const v = s.levels[l] || { w: 0, l: 0, d: 0 };
+                return '<div class="story-row"><span class="story-title">♟ ' + levels[l] +
+                       '</span><span class="story-status" style="color:var(--profile-muted)">побед: ' + v.w +
+                       ' · ничьих: ' + v.d + ' · поражений: ' + v.l + '</span></div>';
+            }).join('');
+            const ach = ChessStats.ACHIEVEMENTS.map(function(a) {
+                const got = !!s.ach[a.id];
+                return '<div class="ach-card' + (got ? ' got' : '') + '">' +
+                       '<div class="ach-icon">' + (got ? a.icon : '🔒') + '</div>' +
+                       '<div><div class="ach-title">' + a.title + '</div>' +
+                       '<div class="ach-desc">' + a.desc + '</div></div></div>';
+            }).join('');
+            const got = Object.keys(s.ach).length;
+            
+            finalHTML += '<h3 class="ach-head">♟ Шахматы с Миком</h3>' +
+                '<div class="account-count" style="margin-top:0">Партий: <strong>' + s.games +
+                '</strong> · Побед: <strong>' + s.wins + '</strong> · Ничьих: <strong>' + s.draws +
+                '</strong> · Поражений: <strong>' + s.losses + '</strong>' +
+                (s.fastest !== null ? '<br>Самая быстрая победа: <strong>' + s.fastest + '</strong> ходов' : '') + '</div>' +
+                '<div style="margin:12px 0 18px">' + rows + '</div>' +
+                '<h3 class="ach-head">🏅 Достижения: ' + got + ' из ' + ChessStats.ACHIEVEMENTS.length + '</h3>' +
+                '<div class="ach-grid">' + ach + '</div>';
+        }
+    }
+
+    // --- 2. БЛОК РИТМ С АЛЕЙ ---
+    // Читаем рекорды напрямую из памяти браузера (без лишних файлов)
+    let alyaBest = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith("alya_best_")) {
+            let parts = key.replace("alya_best_", "").split("_");
+            let diff, song;
+            
+            // Поддержка нового формата (с логином) и старого
+            if (parts.length === 3 && parts[0] === userPhone) {
+                diff = parts[1]; song = parts[2];
+            } else if (parts.length === 2 && userPhone === 'guest') {
+                diff = parts[0]; song = parts[1];
+            } else {
+                continue;
+            }
+
+            const score = parseInt(localStorage.getItem(key), 10);
+            // Оставляем только лучший рекорд для каждой песни
+            if (score > 0 && (!alyaBest[song] || score > alyaBest[song].score)) {
+                alyaBest[song] = { diff: diff, score: score };
+            }
+        }
+    }
+
+    const songs = Object.keys(alyaBest);
+    if (songs.length > 0) {
+        hasAnyGames = true;
+        const songNames = { auto: "Авто-бит", ode: "Ода к радости", jingle: "Jingle Bells", elise: "Для Элизы", bday: "С днём рождения", twinkle: "Twinkle Twinkle", jacques: "Братец Яков", custom: "Свой трек" };
+        const diffNames = { novice: "Новичок", amateur: "Любитель", master: "Мастер" };
+
+        let alyaRows = songs.map(song => {
+            const data = alyaBest[song];
+            return '<div class="ach-card got">' +
+                   '<div class="ach-icon">🎵</div>' +
+                   '<div style="text-align: left;">' +
+                   '<div class="ach-title">' + (songNames[song] || song) + '</div>' +
+                   '<div class="ach-desc">Рекорд: <b>' + data.score + '</b> очков<br>Сложность: ' + (diffNames[data.diff] || data.diff) + '</div>' +
+                   '</div></div>';
+        }).join('');
+
+        // Если Мик уже вывелся, добавляем отступ
+        finalHTML += (finalHTML ? '<div style="height:30px"></div>' : '') + 
+            '<h3 class="ach-head">🎵 Ритм с Алей</h3>' +
+            '<div class="ach-grid">' + alyaRows + '</div>';
+    }
+
+    // --- 3. ВЫВОД НА ЭКРАН ---
+    if (!hasAnyGames) {
+        gamesList.innerHTML = '<div class="empty-state">Вы ещё не играли в игры.<br>' +
+            'Сыграйте партию в <a href="chess.html" style="font-size:inherit">шахматы с Миком</a> или в ' +
+            '<a href="rhythm.html" style="font-size:inherit">ритм с Алей</a> — результаты и достижения появятся здесь.</div>';
+    } else {
+        gamesList.innerHTML = finalHTML;
+    }
+});

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon.png">
+    <title>Игры — Play with...</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Меню -->
+    <input type="checkbox" id="menu-toggle">
+    <label for="menu-toggle" class="menu-btn">☰</label>
+    <nav class="sidebar">
+        <label for="menu-toggle" class="close-btn">✕</label>
+        <a href="index.html">Главная</a>
+        <a href="history.html">Рассказы</a>
+        <a href="personaji.html">Персонажи</a>
+        <a href="obomne.html">Обо мне</a>
+        <a href="#" onclick="alert('Вы уже находитесь тут'); return false;">Игры</a>
+        <a href="account.html" style="color:#ff3333;font-weight:bold">👤 Личный кабинет</a>
+        <label for="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">🌓 Сменить тему</label>
+    </nav>
+
+    <!-- Заголовок страницы -->
+    <header class="games-header">
+        <h1 class="games-title">Play with...</h1>
+        <p class="games-subtitle">Сыграйте с персонажами Desta и проверьте, кто сильнее 💥</p>
+    </header>
+
+    <!-- Сетка игр -->
+    <section class="games-grid">
+
+        <!-- Карточка: Мик -->
+        <article class="game-card">
+            <div class="game-card-img-wrap">
+                <img src="play_mih.jpg" alt="Мик" class="game-card-img">
+                <span class="game-badge">♟ Шахматы</span>
+            </div>
+
+            <div class="game-card-body">
+                <h2 class="game-title">Мик</h2>
+                <p class="game-desc">
+                    Сыграйте с Миком в шахматы. Кто кого победит —<br>
+                    холодный расчёт или ваша интуиция?
+                </p>
+
+                <div class="game-levels">
+                    <span class="level-badge level-easy">Новичок</span>
+                    <span class="level-badge level-mid">Любитель</span>
+                    <span class="level-badge level-hard">Гроссмейстер</span>
+                </div>
+
+                <!-- было: <button class="play-btn" onclick="startGame('Мик')">... -->
+<!-- стало: -->
+<a href="chess.html" class="play-btn">
+    <span>▶</span> Играть
+</a>
+            </div>
+        </article>
+                <!-- Карточка: Аля -->
+        <article class="game-card">
+            <div class="game-card-img-wrap">
+                <!-- Если локального файла нет, картинка подтянется с сайта -->
+                <img src="alu.jpg" alt="Аля" class="game-card-img">
+                <span class="game-badge" style="color: #ff6fae; border-color: #ff6fae; box-shadow: 0 0 10px rgba(255, 111, 174, 0.5);">🎵 Ритм-игра</span>
+            </div>
+
+            <div class="game-card-body">
+                <!-- Имя Али сделано розовым в тон её игре -->
+                <h2 class="game-title" style="color: #dc9135 !important; text-shadow: 0 0 12px #9d4b08; font-family: 'Times New Roman', Times, serif;">Аля</h2>
+                <p class="game-desc">
+                    Сыграйте с Алей в ритм-игру. Бейте по клавишам в такт музыке, ловите идеальный ритм и не дайте шкале здоровья упасть до нуля!
+                </p>
+
+                <div class="game-levels">
+                    <span class="level-badge level-easy">Новичок</span>
+                    <span class="level-badge level-mid">Любитель</span>
+                    <span class="level-badge level-hard">Мастер</span>
+                </div>
+
+                <!-- Ссылка на игру. Замените alya_game.html на название вашего файла с игрой -->
+                <a href="alya_play.html" class="play-btn">
+                    <span>▶</span> Играть
+                </a>
+            </div>
+        </article>
+
+        <!-- Сюда можно добавлять новые карточки по тому же шаблону -->
+
+    </section>
+
+    <script src="theme.js"></script>
+   
+</body>
+</html>

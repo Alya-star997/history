@@ -1,0 +1,419 @@
+/* ============================================================
+   Шахматы с Миком — оформление.
+   Использует переменные темы сайта из style.css:
+   --bg-color, --text-color, --accent-color, --card-bg, --border-color
+   ============================================================ */
+
+:root {
+    --sq-light: #d9c3b6;
+    --sq-dark: #7a1d1d;
+    --sq-select: rgba(255, 214, 10, .60);
+    --sq-last: rgba(255, 196, 0, .38);
+    --sq-check: radial-gradient(circle, rgba(255, 0, 0, .95) 0%, rgba(255, 0, 0, .55) 45%, rgba(255, 0, 0, 0) 75%);
+    --chess-muted: #9a9a9a;
+    --chess-line: rgba(255, 51, 51, .30);
+    --bubble-bg: #15090a;
+}
+body.light-theme {
+    --sq-light: #eef7e2;
+    --sq-dark: #6a9b5e;
+    --chess-muted: #5d6b58;
+    --chess-line: rgba(174, 35, 35, .28);
+    --bubble-bg: #f4fbea;
+}
+
+/* ---------- Каркас страницы ---------- */
+.chess-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 70px 18px 60px;
+    color: var(--text-color);
+    font-family: Arial, sans-serif;
+}
+.chess-wrap h1.chess-title {
+    font-size: clamp(30px, 5.4vw, 64px);
+    margin: 0 0 8px;
+}
+.chess-wrap p {
+    text-indent: 0;
+    margin: 0;
+    text-align: left;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.chess-wrap .chess-lead {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 22px;
+    color: var(--chess-muted);
+}
+.chess-wrap h2 {
+    color: var(--accent-color);
+    font-family: Georgia, serif;
+    font-size: 19px;
+    margin: 0 0 12px;
+}
+.chess-wrap button,
+.chess-wrap select {
+    font-family: inherit;
+}
+
+.chess-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) auto minmax(250px, 310px);
+    gap: 22px;
+    align-items: start;
+    justify-content: center;
+}
+.chess-card {
+    background: var(--card-bg);
+    border: 1px solid var(--chess-line);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+
+/* ---------- Мик ---------- */
+.mik-scene {
+    position: relative;
+    height: 230px;
+    background: #050510;
+}
+.mik-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    display: block;
+}
+.mik-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 70px;
+    background: linear-gradient(to top, var(--card-bg), transparent);
+}
+.mik-name {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    z-index: 2;
+    font: bold 22px Georgia, serif;
+    color: #fff;
+    text-shadow: 0 0 8px #000, 0 0 14px var(--accent-color);
+}
+.mik-name small {
+    display: block;
+    font: 12px Arial, sans-serif;
+    color: #ddd;
+    text-shadow: 0 0 6px #000;
+}
+.mik-speech {
+    display: flex;
+    gap: 12px;
+    padding: 14px 14px 16px;
+    align-items: flex-start;
+}
+.mik-ava {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 0 10px rgba(255, 51, 51, .45);
+    transition: box-shadow .3s, transform .3s;
+}
+.mik-ava.thinking { animation: mikpulse 1s ease-in-out infinite; }
+.mik-ava.happy    { box-shadow: 0 0 16px #35d07f; border-color: #35d07f; transform: scale(1.06); }
+.mik-ava.sad      { box-shadow: 0 0 16px #5a7bff; border-color: #5a7bff; }
+@keyframes mikpulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(255, 51, 51, .4); transform: scale(1); }
+    50%      { box-shadow: 0 0 20px rgba(255, 51, 51, .95); transform: scale(1.07); }
+}
+.bubble {
+    position: relative;
+    flex: 1;
+    min-height: 58px;
+    padding: 10px 12px;
+    background: var(--bubble-bg);
+    border: 1px solid var(--chess-line);
+    border-radius: 4px 14px 14px 14px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+.bubble.pop { animation: bubblepop .35s ease; }
+@keyframes bubblepop {
+    from { transform: translateY(6px); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+.mik-info {
+    padding: 0 16px 16px;
+    font-size: 13px;
+    color: var(--chess-muted);
+    line-height: 1.5;
+}
+.mik-info b { color: var(--text-color); }
+
+/* ---------- Доска ---------- */
+.board-area {
+    --board: min(92vw, 560px);
+    --sq: calc(var(--board) / 8);
+    width: var(--board);
+    margin: 0 auto;
+}
+.player-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 4px 2px;
+    font-weight: bold;
+}
+.player-bar .pname { white-space: nowrap; }
+.player-bar .captured {
+    flex: 1;
+    font-size: 19px;
+    line-height: 1;
+    letter-spacing: -2px;
+    min-height: 22px;
+    overflow: hidden;
+}
+.player-bar .adv {
+    font-size: 13px;
+    color: var(--accent-color);
+    min-width: 28px;
+    text-align: right;
+}
+.captured .cw { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+.captured .cb { color: #111; text-shadow: 0 0 2px #999; }
+body.light-theme .captured .cb { text-shadow: 0 0 1px #777; }
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    width: var(--board);
+    height: var(--board);
+    border: 3px solid var(--accent-color);
+    border-radius: 6px;
+    box-shadow: 0 0 22px rgba(255, 51, 51, .35);
+    box-sizing: content-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+.board.disabled { cursor: default; }
+.sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.sq.l { background: var(--sq-light); }
+.sq.d { background: var(--sq-dark); }
+.sq.last::before { content: ""; position: absolute; inset: 0; background: var(--sq-last); }
+.sq.sel::before  { content: ""; position: absolute; inset: 0; background: var(--sq-select); }
+.sq.chk::before  { content: ""; position: absolute; inset: 0; background: var(--sq-check); }
+.sq .coord {
+    position: absolute;
+    font: bold 10px Arial, sans-serif;
+    opacity: .75;
+    pointer-events: none;
+    z-index: 1;
+}
+.sq.l .coord { color: var(--sq-dark); }
+.sq.d .coord { color: var(--sq-light); }
+.sq .coord.file { right: 3px; bottom: 1px; }
+.sq .coord.rank { left: 3px; top: 1px; }
+
+.sq.tgt::after {
+    content: "";
+    position: absolute;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .30);
+    z-index: 3;
+    pointer-events: none;
+}
+.sq.tgt.cap::after {
+    width: 88%;
+    height: 88%;
+    background: transparent;
+    border: 4px solid rgba(0, 0, 0, .32);
+    box-sizing: border-box;
+}
+
+.piece {
+    position: relative;
+    z-index: 2;
+    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "DejaVu Sans", "Arial Unicode MS", "Apple Symbols", sans-serif;
+    font-size: calc(var(--sq) * .80);
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-2%);
+}
+.piece.w {
+    color: #fffaf0;
+    text-shadow: 0 0 1px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+.piece.b {
+    color: #15101a;
+    text-shadow: 0 0 1px #bbb, 0 1px 2px rgba(255, 255, 255, .35);
+}
+.sq.moved .piece { animation: piecepop .28s ease-out; }
+@keyframes piecepop {
+    from { transform: scale(1.25); }
+    to   { transform: scale(1) translateY(-2%); }
+}
+
+.status-line {
+    min-height: 26px;
+    margin-top: 8px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--accent-color);
+}
+.status-line.warn { color: #ffb020; }
+
+/* ---------- Правая колонка ---------- */
+.side-card { padding: 16px; margin-bottom: 18px; }
+.ctl-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.ctl-row label { font-size: 13px; color: var(--chess-muted); }
+.chess-wrap select {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-size: 15px;
+}
+.seg { display: flex; gap: 6px; }
+.seg button {
+    flex: 1;
+    padding: 9px 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 14px;
+}
+.seg button.on { background: var(--accent-color); color: #fff; font-weight: bold; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cbtn {
+    flex: 1 1 calc(50% - 8px);
+    padding: 10px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--accent-color);
+    background: var(--accent-color);
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: filter .2s, transform .1s;
+}
+.cbtn:hover { filter: brightness(1.15); }
+.cbtn:active { transform: scale(.97); }
+.cbtn.sec { background: transparent; color: var(--accent-color); }
+.cbtn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.moves-box {
+    max-height: 190px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.7;
+    padding-right: 4px;
+}
+.moves-box .mrow { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 4px; padding: 0 4px; border-radius: 4px; }
+.moves-box .mrow:nth-child(odd) { background: rgba(255, 51, 51, .06); }
+.moves-box .mnum { color: var(--chess-muted); }
+.moves-empty { color: var(--chess-muted); font-size: 13px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 10px; }
+.stat-box { border: 1px solid var(--chess-line); border-radius: 10px; padding: 8px 4px; background: rgba(255, 51, 51, .06); }
+.stat-box b { display: block; font-size: 22px; color: var(--accent-color); }
+.stat-box span { font-size: 12px; color: var(--chess-muted); }
+.stats-note { font-size: 12.5px; color: var(--chess-muted); }
+.stats-note a { font-size: inherit !important; text-shadow: none; }
+
+/* ---------- Окна ---------- */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .72);
+    padding: 16px;
+}
+.overlay.show { display: flex; }
+.dialog {
+    width: min(420px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border: 2px solid var(--accent-color);
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 51, 51, .45);
+    animation: bubblepop .3s ease;
+}
+.dialog h3 { margin: 0 0 8px; font: bold 24px Georgia, serif; color: var(--accent-color); }
+.dialog p {
+    text-indent: 0;
+    margin: 0 0 14px;
+    text-align: center;
+    font: 16px/1.5 Arial, sans-serif;
+    color: var(--text-color);
+}
+.dialog .dlg-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-color); margin-bottom: 10px; }
+.promo-row { display: flex; gap: 10px; justify-content: center; margin: 14px 0 6px; }
+.promo-btn {
+    width: 66px;
+    height: 66px;
+    border-radius: 12px;
+    border: 2px solid var(--accent-color);
+    background: var(--sq-light);
+    cursor: pointer;
+    font-size: 44px;
+    line-height: 1;
+    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+}
+.promo-btn:hover { background: var(--sq-select); }
+.promo-btn.w { color: #fffaf0; text-shadow: 0 0 1px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000; }
+.promo-btn.b { color: #15101a; }
+.ach-unlocked { margin: 4px 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.ach-toast {
+    border: 1px solid #e8b923;
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: rgba(232, 185, 35, .12);
+    text-align: left;
+    font-size: 14px;
+}
+.ach-toast b { color: #e8b923; }
+.dlg-btns { display: flex; gap: 8px; }
+.dlg-btns .cbtn { flex: 1; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1100px) {
+    .chess-grid { grid-template-columns: minmax(250px, 320px) auto; }
+    .col-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .col-side .side-card { margin-bottom: 0; }
+}
+@media (max-width: 800px) {
+    .chess-wrap { padding-top: 64px; }
+    .chess-grid { grid-template-columns: 1fr; gap: 16px; }
+    .col-mik { order: 1; }
+    .col-board { order: 2; }
+    .col-side { order: 3; }
+    .mik-scene { height: 150px; }
+    .mik-scene img { object-position: 50% 28%; }
+}
