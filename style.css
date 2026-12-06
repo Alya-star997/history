@@ -129,7 +129,7 @@ h1 {
     font-family: 'Lucida Calligraphy', cursive, sans-serif; /* добавил запасные шрифты */
     text-align: center;
     color: #ff1a1a; /* Яркий красный */
-    
+    animation: titleGlow 3s ease-in-out infinite alternate;
     /* Многослойное свечение */
     text-shadow: 
         0 0 5px #000000,
